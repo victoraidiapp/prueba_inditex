@@ -1,0 +1,102 @@
+openapi: 3.0.4
+info:
+  title: Prueba Inditex Prices API
+  description: |-
+    API prueba de evaluación de Inditex
+  termsOfService: https://swagger.io/terms/
+  contact:
+    email: victorpe76@gmail.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+  version: 1.0.12
+servers:
+  - url: https://price.swagger.io/api/v3
+tags:
+  - name: prices
+    description: Métodos sobre precios
+
+paths:
+  /prices/{brandId}/{productId}/{queryDate}:
+    get:
+      tags:
+        - prices
+      summary: Obtener el precio de marca y product aplicable en un determinado momento.
+      description: Obtener el precio de marca y product aplicable en un determinado momento.
+      operationId: getPrice
+      parameters:
+        - name: brandId
+          in: path
+          description: Identificador de la marca
+          required: true
+          schema:
+            type: string
+        - name: productId
+          in: path
+          description: Identificador del producto
+          required: true
+          schema:
+            type: string
+        - name: queryDate
+          in: path
+          description: Momento (fecha/hora) del precio
+          required: true
+          schema:
+            type: string
+            pattern: '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$'
+            example: '2026-06-14 23:22'            
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Price'
+
+        '400':
+          description: Invalid status value
+        default:
+          description: Unexpected error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      security:
+        - petstore_auth:
+            - write:pets
+            - read:pets
+
+components:
+  schemas:
+    Price:
+      type: object
+      properties:
+        product_id:
+          type: integer
+          format: int64
+        brand_id:
+          type: integer
+          format: int64
+        product_list:
+          type: integer
+          format: int64
+        start_date:
+          type: string
+          format: date-time
+        end_date:
+          type: string
+          format: date-time
+        price:
+          type: number
+          format: double
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required:
+        - code
+        - message
+
